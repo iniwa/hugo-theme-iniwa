@@ -1,0 +1,9 @@
+{{/* The CMS also renders production previews under a localhost base URL. */}}
+{{- $p := .Site.Params -}}
+{{- $settings := partial "settings.html" . -}}
+{{- return (and hugo.IsProduction (not hugo.IsServer)
+    (eq .Site.BaseURL $p.ads_delivery_url)
+    (eq $p.ads_approved true) (eq $p.consent_ready true)
+    (eq hugo.Data.cms_settings.ads_enabled true)
+    (not .Params.no_ads) (eq $settings.ads "on")
+    (gt (len (strings.TrimSpace ($p.adsense_client_id | default ""))) 0)) -}}

@@ -10,15 +10,8 @@
   {{- $page = index . "page" -}}
 {{- end -}}
 {{- if reflect.IsPage $page -}}
-  {{- $noAds := false -}}
-  {{- if eq (printf "%T" $page.Params.no_ads) "bool" -}}
-    {{- $noAds = $page.Params.no_ads -}}
-  {{- end -}}
-  {{- $clientID := "" -}}
-  {{- with $page.Site.Params.adsense_client_id -}}
-    {{- $clientID = strings.TrimSpace (printf "%v" .) -}}
-  {{- end -}}
-  {{- if and hugo.IsProduction (not $noAds) $clientID -}}
+  {{- if partial "ads-active.html" $page -}}
+    {{- $clientID := strings.TrimSpace $page.Site.Params.adsense_client_id -}}
     {{- $slotValue := index . "slot" -}}
     {{- if ne (printf "%T" $slotValue) "string" -}}
       {{- errorf "ad.html: slot must be a string of ASCII digits when the ad gate is active" -}}
