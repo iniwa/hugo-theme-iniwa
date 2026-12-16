@@ -1,0 +1,36 @@
+{{/* [mod] */}}
+{{ define "title" }}{{ .Title }} - {{ end }}
+{{ define "meta" }}{{ partial "single_json_ld.html" . }}{{ partial "breadcrumb_json_ld.html" . }}{{ end }}
+{{ define "main" }}
+{{ $s := partial "settings.html" . }}
+<progress max="1" value="0" aria-label="読書進捗"></progress>
+<div class="crumb"><a href="/">ホーム</a>{{ with .CurrentSection }}{{ if not .IsHome }} / <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }} / {{ .Title }}</div>
+<article class="sn">
+<h1>{{ .Title }}</h1>
+<time>{{ .Date.Format "2006.01.02" }}{{ if gt .Lastmod .Date }}　更新 {{ .Lastmod.Format "2006.01.02" }}{{ end }}{{ if $s.reading }}　約 {{ .ReadingTime }} 分{{ end }}</time>
+<div class="tags">{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .Title }}</a>{{ end }}</div>
+{{ if $s.hero }}
+  {{ $src := partial "thumbnail.html" . | default $s.preset }}
+  {{ with .Params.header_image }}{{ with $.Resources.GetMatch . }}{{ $src = .RelPermalink }}{{ end }}{{ end }}
+  {{ with $src }}<img src="{{ . }}" alt="{{ $.Title }}">{{ end }}
+{{ end }}
+{{ with $s.warning }}<div class="note warning">{{ . }}</div>{{ end }}
+{{ with $s.tested }}<p>動作確認　{{ .date }}　{{ .version }}</p>{{ end }}
+{{ if and $s.toc (eq site.Params.theme_variant "garden") }}{{ partial "contents.html" . }}{{ end }}
+{{ $article := .Content }}
+{{ range $old,$new := index (hugo.Data.display_fixes | default dict) .RelPermalink }}
+  {{ $article = replace $article $old $new }}
+{{ end }}
+<div class="article-body">{{ $article | safeHTML }}</div>
+{{ partial "slot.html" (dict "page" . "name" "middle") }}
+{{ partial "slot.html" (dict "page" . "name" "end") }}
+{{ with $s.history }}<details><summary>更新履歴</summary>{{ range . }}<p>{{ . }}</p>{{ end }}</details>{{ end }}
+{{ if $s.share }}<a class="more" href="https://twitter.com/intent/tweet?url={{ .Permalink }}&text={{ .Title }}">X で共有 ↗</a>{{ end }}
+{{ range $key,$label := dict "related" "関連記事" "projects" "関連制作物" "series" "シリーズ" }}
+  {{ with index $s $key }}<section><h2>{{ $label }}</h2>{{ range . }}{{ with site.GetPage . }}{{ if not .Draft }}<a class="row" data-event="{{ $key }}" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}{{ end }}</section>{{ end }}
+{{ end }}
+{{ with $s.related }}{{ partial "slot.html" (dict "page" $ "name" "related") }}{{ end }}
+</article>
+<div class="bar">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</div>
+<dialog id="viewer"><div class="bar"><button>前へ</button><button>拡大</button><button>次へ</button><button>閉じる</button></div><div><img alt=""></div><small></small></dialog>
+{{ end }}

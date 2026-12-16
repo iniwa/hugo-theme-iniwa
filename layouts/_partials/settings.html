@@ -1,0 +1,17 @@
+{{/* [new] Resolve per field, preserving explicit false. */}}
+{{ $cms := hugo.Data.cms_settings | default dict }}
+{{ $cat := "" }}
+{{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
+{{ $group := index ($cms.categories | default dict) $cat | default dict }}
+{{ $opts := dict "category" $cat "toc" true "hero" (isset .Params "header_image") "share" true "reading" false "featured" true "indexable" true "rss" true "ads" "off" }}
+{{ range slice ($cms.defaults | default dict) $group .Params }}
+  {{ $layer := . }}
+  {{ range slice "toc" "hero" "related" "share" "reading" "history" "warning" "tested" "series" "projects" "featured" "indexable" "rss" "preset" "ads" "slots" }}
+    {{ if isset $layer . }}
+      {{ $value := index $layer . }}
+      {{ if ne (printf "%v" $value) "inherit" }}{{ $opts = merge $opts (dict . $value) }}{{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ if .Params.noindex }}{{ $opts = merge $opts (dict "indexable" false) }}{{ end }}
+{{ return $opts }}

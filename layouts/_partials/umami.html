@@ -1,0 +1,14 @@
+{{/* [new] Umami tracker with optional article engagement. */}}
+{{ with .Site.Params.umami }}
+  {{ if .website_id }}
+  <script defer src="{{ .script_url | default "https://cloud.umami.is/script.js" }}" data-website-id="{{ .website_id }}"></script>
+    {{ with .engagement }}
+      {{ if and .enabled .hostname .section_pattern hugo.IsProduction $.IsPage (not $.Draft) }}
+        {{ if gt (len (findRE .section_pattern $.Section)) 0 }}
+          {{ $script := resources.Get "js/umami-engagement.js" | minify | fingerprint "sha384" }}
+  <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous" data-engagement-host="{{ .hostname }}" data-article-path="{{ (urls.Parse $.Permalink).Path }}"></script>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}

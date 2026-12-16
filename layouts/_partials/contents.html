@@ -1,0 +1,2 @@
+{{/* [new] */}}
+{{ if strings.Contains .TableOfContents "<li" }}<details open class="toc"><summary>目次</summary>{{ .TableOfContents }}{{ partial "slot.html" (dict "page" . "name" "toc") }}</details>{{ end }}

@@ -1,0 +1,5 @@
+{{/* [new] */}}
+<div class="works">{{ range $i,$work := hugo.Data.cms_settings.works }}
+{{ with site.GetPage .path }}{{ if not .Draft }}
+<a class="work" data-event="project" href="{{ .RelPermalink }}"><i>{{ index (slice "◈" "⇄" "♫") (mod $i 3) }}</i><b>{{ $work.title }}</b><small>{{ $work.caption | default .Title }}</small></a>
+{{ end }}{{ end }}{{ end }}</div>

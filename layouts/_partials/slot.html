@@ -1,0 +1,9 @@
+{{/* [new] Inert placement only. No network or client initialization. */}}
+{{ $s := partial "settings.html" .page }}
+{{ if not .page.Params.no_ads }}
+  {{ if and hugo.Data.cms_settings.ads_enabled site.Params.ads_approved site.Params.consent_ready (eq $s.ads "on") (in ($s.slots | default (slice "end")) .name) }}
+    <div data-placement="{{ .name }}"></div>
+  {{ else if hugo.IsServer }}
+    <div hidden class="preview-ad" data-preview="{{ .name }}">広告プレビュー · {{ .name }}</div>
+  {{ end }}
+{{ end }}

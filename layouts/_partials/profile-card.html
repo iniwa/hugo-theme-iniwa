@@ -1,0 +1,22 @@
+{{/* [new] */}}
+{{ $cms := hugo.Data.cms_settings }}
+{{ partial "cat.html" . }}
+<div><h3>{{ $cms.profile.name | default site.Params.author.name }}</h3>
+<p>{{ $cms.profile.intro | default site.Params.description }}</p></div>
+<a class="more" href="/about_me/">プロフィール →</a>
+{{ if eq site.Params.theme_variant "tech" }}
+<div class="tags">{{ range $cms.links }}<a href="{{ .url }}">{{ .title }} ↗</a>{{ end }}</div>
+<hr><h3>タグから探す</h3>
+<div class="tags">{{ range first 10 site.Taxonomies.tags.ByCount }}<button data-query="{{ .Page.Title }}"># {{ .Page.Title }}</button>{{ end }}</div>
+<hr><a href="/categories/">カテゴリ</a> · <a href="/archives/">アーカイブ</a>
+{{ $popular := slice }}
+{{ range $cms.popular }}
+  {{ with site.GetPage . }}
+    {{ if and .IsPage (not .Draft) }}{{ $popular = $popular | append . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ with first 5 $popular }}
+<hr><h3>人気記事</h3>
+{{ range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+{{ end }}
+{{ end }}

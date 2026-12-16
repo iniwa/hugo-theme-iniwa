@@ -1,0 +1,7 @@
+{{- $items := slice -}}
+{{- range site.RegularPages -}}
+  {{- if and (not .Draft) (partial "settings.html" .).indexable (not (strings.Contains .RelPermalink "/_draft/")) -}}
+    {{- $items = $items | append (dict "url" .RelPermalink "title" .Title "text" (delimit (slice .Description .Plain (delimit (.Params.tags | default slice) " ")) " ")) -}}
+  {{- end -}}
+{{- end -}}
+{{- $items | jsonify -}}

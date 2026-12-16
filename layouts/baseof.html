@@ -1,0 +1,41 @@
+{{/* [mod] Shared reader shell */}}
+<!DOCTYPE html>
+<html class="{{ if eq site.Params.theme_variant "garden" }}g{{ end }}" lang="{{ .Site.Language.Locale }}">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ block "title" . }}{{ end }}{{ .Site.Title }}</title>
+    {{ partial "meta.html" . }}
+    {{/* [mod] 一覧は canonical block で現在の pager URL を使う。単一ページ等は Permalink を維持。 */}}
+    {{ block "canonical" . }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+    {{/* [mod] Google Fonts は googlefonts 設定時だけ読み込む。未設定時の Roboto Slab 強制ロードは廃止。 */}}
+    {{ with .Site.Params.googlefonts }}
+    <link href="{{ . }}" rel="stylesheet">
+    {{ end }}
+    {{ if or (in (slice "404" "taxonomy" "term") .Kind) (not (partial "settings.html" .).indexable) }}<meta name="robots" content="noindex, follow">{{ end }}
+    {{ if and .Site.Config.Services.GoogleAnalytics.ID hugo.IsProduction }}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ .Site.Config.Services.GoogleAnalytics.ID }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ .Site.Config.Services.GoogleAnalytics.ID }}');
+    </script>
+    {{ end }}
+    {{ partial "umami.html" . }}
+    {{ if .IsHome }}
+    {{ partial "website_json_ld.html" . }}
+    {{ end }}
+    {{ block "meta" . }}{{ end }}
+{{ $styles := slice (resources.Get "css/grid.css") (resources.Get "css/tip.css") (resources.Get "astra.css") (resources.Get "reader.css") }}
+{{ with $styles | resources.Concat "css/robust.css" | minify | fingerprint "sha384" }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+{{ end }}
+<script>try{let m=localStorage.appearance;if(m==="dark"||(!m&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.classList.add("dark")}catch{}</script>
+</head>
+{{ partial "frame.html" . }}
+<main id="main"><div>{{ block "main" . }}{{ end }}</div>
+{{ if eq site.Params.theme_variant "tech" }}
+<aside>{{ if and .IsPage (partial "settings.html" .).toc }}{{ partial "contents.html" . }}{{ end }}
+{{ partial "profile-card.html" . }}{{ partial "slot.html" (dict "page" . "name" "sidebar") }}</aside>
+{{ end }}{{ partial "memos.html" . }}</main>
+{{ partial "end.html" . }}
