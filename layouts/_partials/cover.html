@@ -1,0 +1,3 @@
+{{ $src := partial "thumbnail.html" . }}
+{{ if strings.HasSuffix $src "/default_thumbnail.png" }}{{ $src = "" }}{{ end }}
+{{ return (or $src site.Params.list_placeholder "") }}

@@ -55,8 +55,14 @@
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type | html }}" href="{{ .Permalink | safeURL }}" title="{{ $.Site.Title | safeHTML }}">
 {{ end }}
 
+{{/* [mod] 一覧の2ページ目以降は canonical と同じ pager URL を og:url にも使う。 */}}
+{{ $ogURL := .Permalink }}
+{{ if or .IsHome (in (slice "section" "term") .Kind) }}
+  {{ $pager := partial "list-paginator.html" . }}
+  {{ $ogURL = $pager.URL | absURL }}
+{{ end }}
 <meta property="og:site_name" content="{{ .Site.Title }}">
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ $ogURL }}">
 
 {{/* [new] og:locale: Site.Language.Locale のみを使用（deprecated な Lang フォールバックなし）。
      ハイフン/アンダースコアを正規化し、先頭を言語、後続から最初の有効な region
@@ -104,7 +110,7 @@
 
 {{ else if .IsPage }}
   {{ $desc := "" }}
-  {{ with .Params.description }}
+  {{ with .Description }}
     {{ $desc = . }}
   {{ else }}
     {{ $desc = .Summary | plainify | truncate 160 }}
@@ -178,7 +184,7 @@
 
 {{ else }}
   {{/* その他のページ（アーカイブ・タクソノミー・タームリスト等） */}}
-  {{ $desc := .Params.description | default $siteDescription }}
+  {{ $desc := .Description | default $siteDescription }}
   <meta name="description" content="{{ $desc }}">
   <meta property="og:title" content="{{ .Title }}">
   <meta property="og:description" content="{{ $desc }}">

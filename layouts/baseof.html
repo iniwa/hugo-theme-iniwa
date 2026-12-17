@@ -12,14 +12,24 @@
     <link href="{{ . }}" rel="stylesheet">
     {{ end }}
     {{ if or (in (slice "404" "taxonomy" "term") .Kind) (not (partial "settings.html" .).indexable) }}<meta name="robots" content="noindex, follow">{{ end }}
-    {{ if and .Site.Config.Services.GoogleAnalytics.ID hugo.IsProduction }}
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ .Site.Config.Services.GoogleAnalytics.ID }}"></script>
+    {{/* [mod] 計測は本番ドメインのHTTPSだけで動かす。Pages Preview は production 設定で生成されるため、ここでホストを照合してから読み込む。 */}}
+    {{ $analyticsHost := .Site.Params.analytics_host | default "" }}
+    {{ with .Site.Config.Services.GoogleAnalytics.ID }}
+      {{ if and hugo.IsProduction $analyticsHost }}
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '{{ .Site.Config.Services.GoogleAnalytics.ID }}');
+      (function () {
+        if (location.protocol !== "https:" || location.hostname !== {{ $analyticsHost | jsonify | safeJS }}) return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag("js", new Date());
+        gtag("config", {{ . | jsonify | safeJS }});
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent({{ . | jsonify | safeJS }});
+        document.head.appendChild(s);
+      })();
     </script>
+      {{ end }}
     {{ end }}
     {{ partial "umami.html" . }}
     {{ if .IsHome }}
@@ -34,8 +44,12 @@
 </head>
 {{ partial "frame.html" . }}
 <main id="main"><div>{{ block "main" . }}{{ end }}</div>
-{{ if eq site.Params.theme_variant "tech" }}
-<aside>{{ if and .IsPage (partial "settings.html" .).toc }}{{ partial "contents.html" . }}{{ end }}
-{{ partial "profile-card.html" . }}{{ partial "slot.html" (dict "page" . "name" "sidebar") }}</aside>
+{{ if in (slice "tech" "garden") site.Params.theme_variant }}
+<div class="sidebar">
+  <aside>{{ partial "profile-card.html" . }}
+    {{ if eq site.Params.theme_variant "tech" }}{{ partial "slot.html" (dict "page" . "name" "sidebar") }}{{ end }}
+  </aside>
+  {{ if and .IsPage (partial "settings.html" .).toc }}{{ partial "contents.html" . }}{{ end }}
+</div>
 {{ end }}{{ partial "memos.html" . }}</main>
 {{ partial "end.html" . }}

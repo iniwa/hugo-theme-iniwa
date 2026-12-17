@@ -1,14 +1,47 @@
-{{/* [new] Umami tracker with optional article engagement. */}}
+{{/* [new] Umami tracker with optional article engagement.
+  [mod] Load the tracker and engagement scripts only on the exact production HTTPS host
+  (params.analytics_host). Pages Preview uses the production Hugo config, so template-time
+  environment checks alone cannot suppress analytics there. */}}
+{{ $page := . }}
 {{ with .Site.Params.umami }}
-  {{ if .website_id }}
-  <script defer src="{{ .script_url | default "https://cloud.umami.is/script.js" }}" data-website-id="{{ .website_id }}"></script>
+  {{ $host := $page.Site.Params.analytics_host | default "" }}
+  {{ if and .website_id $host hugo.IsProduction }}
+    {{ $tracker := .script_url | default "https://cloud.umami.is/script.js" }}
+    {{ $websiteID := .website_id }}
+    {{ $engagement := false }}
     {{ with .engagement }}
-      {{ if and .enabled .hostname .section_pattern hugo.IsProduction $.IsPage (not $.Draft) }}
-        {{ if gt (len (findRE .section_pattern $.Section)) 0 }}
-          {{ $script := resources.Get "js/umami-engagement.js" | minify | fingerprint "sha384" }}
-  <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous" data-engagement-host="{{ .hostname }}" data-article-path="{{ (urls.Parse $.Permalink).Path }}"></script>
+      {{ if and .enabled .section_pattern $page.IsPage (not $page.Draft) }}
+        {{ if gt (len (findRE .section_pattern $page.Section)) 0 }}
+          {{ $engagement = true }}
         {{ end }}
       {{ end }}
     {{ end }}
+    {{ $path := (urls.Parse $page.Permalink).Path }}
+    {{ $engagementScript := "" }}
+    {{ if $engagement }}
+      {{ $engagementScript = resources.Get "js/umami-engagement.js" | minify | fingerprint "sha384" }}
+    {{ end }}
+  <script data-umami-bootstrap data-analytics-host="{{ $host }}"{{ if $engagement }} data-article-path="{{ $path }}"{{ end }}>
+    (function () {
+      if (location.protocol !== "https:" || location.hostname !== {{ $host | jsonify | safeJS }}) return;
+      var tracker = document.createElement("script");
+      tracker.defer = true;
+      tracker.src = {{ $tracker | jsonify | safeJS }};
+      tracker.setAttribute("data-website-id", {{ $websiteID | jsonify | safeJS }});
+      {{ if $engagement }}
+      tracker.addEventListener("load", function () {
+        var engagement = document.createElement("script");
+        engagement.defer = true;
+        engagement.src = {{ $engagementScript.RelPermalink | jsonify | safeJS }};
+        engagement.integrity = {{ $engagementScript.Data.Integrity | jsonify | safeJS }};
+        engagement.crossOrigin = "anonymous";
+        engagement.setAttribute("data-engagement-host", {{ $host | jsonify | safeJS }});
+        engagement.setAttribute("data-article-path", {{ $path | jsonify | safeJS }});
+        document.head.appendChild(engagement);
+      });
+      {{ end }}
+      document.head.appendChild(tracker);
+    })();
+  </script>
   {{ end }}
 {{ end }}

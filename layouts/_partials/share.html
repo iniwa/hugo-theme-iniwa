@@ -1,4 +1,18 @@
-<!-- [mod] 上流から Pocket を除去。ローカル SVG アイコン、query encoding、aria-label を適用 -->
+{{ if site.Params.theme_variant }}
+{{ $url := printf "%s%s" site.Params.share_origin .RelPermalink }}
+<div class="article-share" role="group" aria-label="この記事を共有">
+  {{ range slice
+    (dict "name" "X" "icon" "x-twitter" "link" (printf "https://twitter.com/intent/tweet?url=%s&text=%s" (urlquery $url) (urlquery .Title)))
+    (dict "name" "LINE" "icon" "line" "link" (printf "https://social-plugins.line.me/lineit/share?url=%s" (urlquery $url)))
+    (dict "name" "はてなブックマーク" "link" (printf "https://b.hatena.ne.jp/add?mode=confirm&url=%s" (urlquery $url))) }}
+  <a href="{{ .link }}" target="_blank" rel="noopener noreferrer nofollow" title="{{ .name }}で共有" aria-label="{{ .name }}で共有（新しいタブで開く）">{{ with .icon }}{{ partial "icon.html" . }}{{ else }}B!{{ end }}</a>
+  {{ end }}
+  <button type="button" data-copy-url="{{ $url }}" title="記事URLをコピー" aria-label="記事URLをコピー">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+  </button>
+  <small role="status"></small>
+</div>
+{{ else }}
 <aside class="share">
   {{/* [mod] urlquery 後の既知安全な URL 部分を safeURL とし、href 文脈での二重エンコードを防ぐ */}}
   {{ $permalink := .Permalink | urlquery | safeURL }}
@@ -8,3 +22,4 @@
   <a href="https://b.hatena.ne.jp/add?mode=confirm&amp;url={{ $permalink }}&amp;title={{ $title }}" title="はてなブックマーク" aria-label="はてなブックマークでこの記事をシェア（新しいタブで開く）" class="ht" target="_blank" rel="noopener nofollow">B!</a>
   <a href="https://social-plugins.line.me/lineit/share?url={{ $permalink }}" title="LINEでシェア" aria-label="LINEでこの記事をシェア（新しいタブで開く）" class="ln" target="_blank" rel="noopener nofollow">{{ partial "icon.html" "line" }}</a>
 </aside>
+{{ end }}

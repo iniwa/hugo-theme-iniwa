@@ -7,13 +7,13 @@
 <header><div class="wrap">
 <a href="/" class="brand">{{ partial "cat.html" . }}{{ site.Title }}</a>
 <nav id="menu">
-{{ if $garden }}<a href="/#feed">日記</a><a href="/about_me/">プロフィール</a><a href="/links/">リンク集</a>
-{{ else }}<a href="/articles/">記事一覧</a><a href="/tags/">タグ</a><a href="/works/">制作物</a><a href="/about_me/">About</a>{{ end }}
-<a href="{{ $peer }}/" data-event="peer">{{ $other }} ↗</a></nav>
+{{ if $garden }}<a href="/#feed">日記</a><a href="/about_me/">プロフィール</a>
+{{ else }}<a href="/articles/">記事一覧</a><a href="/categories/">カテゴリー/タグ</a><a href="/works/">制作物</a><a href="/about_me/">About</a>{{ end }}
+<a href="{{ $peer }}/" data-event="peer">{{ $other }}</a></nav>
 <button class="ctrl" id="find" aria-label="サイト内検索"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
 <button class="ctrl" id="mode" aria-label="配色切替">◐</button>
 <button class="ctrl mobile" id="toggle" aria-expanded="false" aria-controls="menu" aria-label="メニュー">☰</button>
 </div></header>
 <dialog id="search"><form method="dialog" class="bar"><h2>記事を検索</h2><button>閉じる</button></form>
-<input type="search" aria-label="検索語" autofocus><button id="clear">解除</button>
+<div class="query"><input type="search" aria-label="検索語" autofocus><button id="clear">解除</button></div>
 <label><input type="checkbox"> 両サイトから探す</label><small role="status"></small><div id="results"></div></dialog>

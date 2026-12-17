@@ -8,15 +8,26 @@
 <article class="sn">
 <h1>{{ .Title }}</h1>
 <time>{{ .Date.Format "2006.01.02" }}{{ if gt .Lastmod .Date }}　更新 {{ .Lastmod.Format "2006.01.02" }}{{ end }}{{ if $s.reading }}　約 {{ .ReadingTime }} 分{{ end }}</time>
-<div class="tags">{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .Title }}</a>{{ end }}</div>
+{{ $categories := .GetTerms "categories" }}
+{{ $tags := slice }}
+{{ range .GetTerms "tags" }}
+  {{ if and (or (ne site.Params.theme_variant "garden") (ne (lower .Title) "diary")) (not (where $categories "Title" .Title)) }}{{ $tags = $tags | append . }}{{ end }}
+{{ end }}
+{{ if or $categories $tags }}
+<div class="tags topics">
+  {{ range $categories }}<a class="category" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+  {{ range $tags }}<a href="{{ .RelPermalink }}">#{{ .Title }}</a>{{ end }}
+</div>
+{{ end }}
 {{ if $s.hero }}
-  {{ $src := partial "thumbnail.html" . | default $s.preset }}
+  {{ $src := partial "thumbnail.html" . }}
+  {{ if eq site.Params.theme_variant "garden" }}{{ $src = partial "cover.html" . }}{{ end }}
+  {{ $src = $src | default $s.preset }}
   {{ with .Params.header_image }}{{ with $.Resources.GetMatch . }}{{ $src = .RelPermalink }}{{ end }}{{ end }}
   {{ with $src }}<img src="{{ . }}" alt="{{ $.Title }}">{{ end }}
 {{ end }}
 {{ with $s.warning }}<div class="note warning">{{ . }}</div>{{ end }}
 {{ with $s.tested }}<p>動作確認　{{ .date }}　{{ .version }}</p>{{ end }}
-{{ if and $s.toc (eq site.Params.theme_variant "garden") }}{{ partial "contents.html" . }}{{ end }}
 {{ $article := .Content }}
 {{ range $old,$new := index (hugo.Data.display_fixes | default dict) .RelPermalink }}
   {{ $article = replace $article $old $new }}
@@ -25,12 +36,24 @@
 {{ partial "slot.html" (dict "page" . "name" "middle") }}
 {{ partial "slot.html" (dict "page" . "name" "end") }}
 {{ with $s.history }}<details><summary>更新履歴</summary>{{ range . }}<p>{{ . }}</p>{{ end }}</details>{{ end }}
-{{ if $s.share }}<a class="more" href="https://twitter.com/intent/tweet?url={{ .Permalink }}&text={{ .Title }}">X で共有 ↗</a>{{ end }}
+{{ if $s.share }}{{ partial "share.html" . }}{{ end }}
 {{ range $key,$label := dict "related" "関連記事" "projects" "関連制作物" "series" "シリーズ" }}
-  {{ with index $s $key }}<section><h2>{{ $label }}</h2>{{ range . }}{{ with site.GetPage . }}{{ if not .Draft }}<a class="row" data-event="{{ $key }}" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}{{ end }}</section>{{ end }}
+  {{ with index $s $key }}<section><h2>{{ $label }}</h2>{{ range . }}{{ with site.GetPage . }}{{ if not .Draft }}<a class="next-card" data-event="{{ $key }}" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<b>{{ .Title }}</b></a>{{ end }}{{ end }}{{ end }}</section>{{ end }}
 {{ end }}
 {{ with $s.related }}{{ partial "slot.html" (dict "page" $ "name" "related") }}{{ end }}
 </article>
-<div class="bar">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</div>
-<dialog id="viewer"><div class="bar"><button>前へ</button><button>拡大</button><button>次へ</button><button>閉じる</button></div><div><img alt=""></div><small></small></dialog>
+<div class="neighbors">
+{{ with .PrevInSection }}<a class="next-card" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<span><small>← 前の記事</small>{{ .Title }}</span></a>{{ end }}
+{{ with .NextInSection }}<a class="next-card" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<span><small>次の記事 →</small>{{ .Title }}</span></a>{{ end }}
+</div>
+<dialog id="viewer" aria-label="画像プレビュー">
+  <button class="close" aria-label="閉じる">
+    <svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true">
+      <path d="M3 3 13 13M13 3 3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div class="stage"><span role="status"></span><button class="zoom-toggle" hidden><img alt=""></button></div>
+  <div class="bar"><button class="prev">前へ</button><button class="next">次へ</button></div>
+  <small></small>
+</dialog>
 {{ end }}

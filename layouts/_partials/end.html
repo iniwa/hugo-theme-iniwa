@@ -1,7 +1,8 @@
 {{/* [new] */}}
-<section class="peer"><a data-event="peer" href="{{ if eq site.Params.theme_variant "garden" }}https://iniwach.com/{{ else }}https://diary.iniwach.com/{{ end }}">{{ if eq site.Params.theme_variant "garden" }}欠け耳{{ else }}庭{{ end }}の新着 ↗</a></section>
+<section class="peer"><a data-event="peer" href="{{ if eq site.Params.theme_variant "garden" }}https://iniwach.com/{{ else }}https://diary.iniwach.com/{{ end }}">{{ if eq site.Params.theme_variant "garden" }}欠け耳{{ else }}庭{{ end }}の新着</a></section>
 <footer><div>© {{ now.Year }} {{ site.Title }}<br>
 <a href="/notice/">免責事項</a> · <a href="/privacy/">プライバシー</a>{{ with hugo.Data.cms_settings.profile.email }} · <a href="mailto:{{ . }}">メール</a>{{ end }}{{ with hugo.Data.cms_settings.profile.form }} · <a href="{{ . }}">お問い合わせ</a>{{ end }}
+<div>使用テーマ　<a href="https://github.com/iniwa/hugo-theme-iniwa">hugo-theme-iniwa</a></div>
 <p>記事制作や画像作成には<a href="/notice/#aigc">生成AI</a>を利用することがあります。</p></div><a href="#top">ページ上部へ ↑</a></footer>
 <script src="{{ "js/tooltip.js" | relURL }}" defer></script>
 {{ with resources.Get "reader.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}

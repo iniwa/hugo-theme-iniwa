@@ -1,6 +1,7 @@
-{{ define "title" }}{{ .Title }} - {{ end }}
+{{ define "title" }}{{ if eq site.Params.theme_variant "tech" }}{{ if eq .Section "archives" }}投稿月から探す{{ else }}カテゴリー/タグ{{ end }}{{ else }}{{ .Title }}{{ end }} - {{ end }}
 
 {{ define "main" }}
+{{ if ne site.Params.theme_variant "tech" }}
 <header class="page-title">
   <h1 class="title">{{ .Title }}</h1>
 </header>
@@ -17,4 +18,34 @@
   {{ end }}
   {{ end }}
 </ul>
+{{ else if eq .Section "archives" }}
+<div class="bar"><h1>投稿月から探す</h1><a class="more" href="/articles/">記事一覧 ›</a></div>
+{{ $previous := "" }}
+{{ range .Data.Terms.Alphabetical.Reverse }}
+  {{ $year := index (split .Name "-") 0 }}
+  {{ if ne $previous $year }}
+    <h2>{{ $year }}年</h2>
+    {{ $previous = $year }}
+  {{ end }}
+  <a class="row" href="{{ .Page.RelPermalink }}">{{ .Page.Title }}<small>{{ .Count }}件</small><span class="icon">›</span></a>
+{{ end }}
+{{ else }}
+<div class="bar"><h1>カテゴリー/タグ</h1><a class="more" href="/archives/">投稿月から探す ›</a></div>
+{{ range site.Taxonomies.categories.ByCount }}
+  {{ $category := . }}
+  <section class="panel folder">
+    <div class="bar"><h2>{{ .Page.Title }}（{{ .Count }}件）</h2>
+    <a class="more" href="{{ .Page.RelPermalink }}">このカテゴリーをすべて見る ›</a></div>
+    <div class="tags">
+      {{ range site.Taxonomies.tags.Alphabetical }}
+        {{ $tag := .Page.Title }}
+        {{ with intersect $category.Pages .Pages }}
+          {{ $query := querify "category" $category.Page.Title "tag" $tag }}
+          <a href="/articles/?{{ $query | safeURL }}">{{ $tag }}（{{ len . }}）</a>
+        {{ end }}
+      {{ end }}
+    </div>
+  </section>
+{{ end }}
+{{ end }}
 {{ end }}

@@ -1,0 +1,5 @@
+<div class="term-links">
+  {{ range . }}
+  <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}<small>{{ .Count }}件</small></a>
+  {{ end }}
+</div>

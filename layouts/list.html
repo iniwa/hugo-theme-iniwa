@@ -20,47 +20,67 @@
   {{ end }}
   {{ if $garden }}
     {{ with index $news 0 }}
-    <article class="hero letter"><div class="meta">最新の日記　{{ .Date.Format "2006.01.02" }}</div>
-    <h1>{{ .Title }}</h1><p>{{ .Description }}</p>{{ partial "letter.html" . }}
-    <div class="actions"><a class="primary" href="{{ .RelPermalink }}">日記を読む　→</a></div></article>
+    <article class="hero letter"><div><div class="meta">最新の日記　{{ .Date.Format "2006.01.02" }}</div>
+    <h1>{{ if findRE "^[0-9]{4}年[0-9]{1,2}月のいにわ$" .Title }}<span>{{ strings.TrimSuffix "のいにわ" .Title }}</span><wbr><span>のいにわ</span>{{ else }}{{ .Title }}{{ end }}</h1><p>{{ .Description }}</p>
+    <div class="actions"><a class="primary" href="{{ .RelPermalink }}">日記を読む　→</a></div></div>
+    {{ with partial "cover.html" . }}<img src="{{ . }}" alt="">{{ end }}</article>
     {{ end }}
     <section id="feed"><div class="bar"><h2>✎ 過去の日記</h2><div class="filters">
     {{ $past := after 1 $news }}
     {{ $years := slice }}{{ range $past }}{{ $years = $years | append .Section }}{{ end }}
     {{ range uniq $years }}<button data-filter="{{ . }}">{{ . }}年</button>{{ end }}</div></div>
-    {{ range $past }}<a class="row" data-group="{{ .Section }}" href="{{ .RelPermalink }}"><time>{{ int (strings.TrimLeft "0" (index (split .RelPermalink "/") 2)) }}月</time><b>{{ .Title }}</b><span class="icon">›</span></a>{{ end }}</section>
-    <div class="by">{{ partial "profile-card.html" . }}<a href="/links/">リンク集 →</a></div>
-    <a class="by stream" data-event="twitch" data-status="{{ hugo.Data.cms_settings.twitch_status }}" href="https://www.twitch.tv/iniwach"><b>Twitch</b><span>配信ページへ ↗</span></a>
+    {{ range $past }}<a class="row" data-group="{{ .Section }}" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<time>{{ int (strings.TrimLeft "0" (index (split .RelPermalink "/") 2)) }}月</time><span class="entry"><b>{{ .Title }}</b>{{ with .Description | default .Plain | plainify | truncate 80 }}<span class="excerpt">{{ . }}</span>{{ end }}</span><span class="icon">›</span></a>{{ end }}</section>
+    <a class="by stream" data-event="twitch" data-status="{{ hugo.Data.cms_settings.twitch_status }}" href="https://www.twitch.tv/iniwach"><b>Twitch</b><span>配信ページへ</span></a>
   {{ else }}
     {{ with site.GetPage "/game/efttool" }}{{ if and (not .Draft) (partial "settings.html" .).featured }}
-    <article class="hero">{{ partial "tower.html" . }}<div class="meta">特集　/　EFT</div>
+    <article class="hero">{{ with partial "cover.html" . }}<img class="feature" src="{{ . }}" alt="">{{ else }}{{ partial "tower.html" . }}{{ end }}<div class="meta">特集　/　EFT</div>
     <h1>{{ .Title }}</h1><p>Escape from Tarkov のタスク管理</p>
-    <div class="actions"><a class="primary" href="{{ .RelPermalink }}">使い方を読む　→</a><a class="secondary" data-event="project" href="https://efttool.iniwach.com/">ツールを開く ↗</a></div></article>
+    <div class="actions"><a class="primary" href="{{ .RelPermalink }}">使い方を読む　→</a><a class="secondary" data-event="project" href="https://efttool.iniwach.com/">ツールを開く</a></div></article>
     {{ end }}{{ end }}
     <section><div class="bar"><h2>◈ 制作物</h2><a class="more" href="/works/">一覧を見る ›</a></div>{{ partial "works.html" . }}</section>
+    {{ range slice "技術" "ゲーム" }}
+      {{ $name := . }}
+      {{ with index site.Taxonomies.categories $name }}
+        {{ $entries := intersect $news .Pages }}
+        {{ if $entries }}
+        <section><div class="bar"><h2>◈ {{ $name }}</h2><a class="more" href="{{ .Page.RelPermalink }}">一覧を見る ›</a></div>
+        <div class="works highlights">{{ range first 3 $entries }}
+          <a class="work" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<small>{{ .Date.Format "2006.01.02" }}</small><b>{{ .Title }}</b>
+          <small>{{ .Description | default .Plain | plainify | truncate 72 }}</small></a>
+        {{ end }}</div></section>
+        {{ end }}
+      {{ end }}
+    {{ end }}
     <section id="feed"><div class="bar"><h2>▤ 新着記事</h2><div class="filters">
     {{ range slice "すべて" "技術" "PC・配信環境" "ゲーム" }}<button data-filter="{{ . }}">{{ . }}</button>{{ end }}</div></div>
     {{ range $news }}{{ $cat := (partial "settings.html" .).category }}
-    <a class="row" data-group="{{ $cat }}" href="{{ .RelPermalink }}"><time>{{ .Date.Format "2006.01.02" }}</time><small>{{ $cat }}</small><b>{{ .Title }}</b><span class="icon">›</span></a>{{ end }}
+    <a class="row" data-group="{{ $cat }}" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<span class="entry"><time>{{ .Date.Format "2006.01.02" }}</time>　<small>{{ $cat }}</small><br><b>{{ .Title }}</b></span><span class="icon">›</span></a>{{ end }}
     <a class="more" href="/articles/">記事一覧へ →</a></section>
   {{ end }}
   {{ partial "slot.html" (dict "page" . "name" "home") }}
 {{ else if eq .Section "works" }}
 <h1>制作物</h1>{{ partial "works.html" . }}
 {{ else if eq .Section "links" }}
-<h1>リンク集</h1>{{ range hugo.Data.cms_settings.links }}<a class="row" href="{{ .url }}">{{ .title }} ↗</a>{{ end }}
+<h1>リンク集</h1>{{ range hugo.Data.cms_settings.links }}<a class="row" href="{{ .url }}">{{ .title }}</a>{{ end }}
 {{ else }}
-<h1>{{ .Title }}</h1>
 {{ $items := $pager.Pages }}
-{{ if eq .Section "articles" }}{{ $items = site.RegularPages.ByDate.Reverse }}
-<div class="tags">{{ range site.Taxonomies.tags.Alphabetical }}<button data-tag="{{ .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}</div><p id="count" role="status"></p>
+{{ if eq .Section "articles" }}
+{{ $items = where site.RegularPages.ByDate.Reverse "Section" "in" (slice "tech" "pc" "game") }}
+<div class="bar"><h1>{{ .Title }}</h1><a class="more" href="/archives/">投稿月から探す ›</a></div>
+<div class="tags" id="categories">{{ range site.Taxonomies.categories.ByCount }}<button data-category="{{ .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}</div>
+<details class="panel" id="tag-filter"><summary>タグで絞り込む（複数選択可）</summary>
+<div class="tags">{{ range site.Taxonomies.tags.Alphabetical }}<button data-tag="{{ .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}</div></details>
+<p id="count" role="status">{{ len $items }} 件</p>
+{{ else }}<h1>{{ .Title }}</h1>
 {{ end }}
 {{ range $i,$p := $items }}
-<article class="li"{{ if eq $.Section "articles" }} data-tags="{{ .Params.tags | jsonify }}"{{ end }}><a href="{{ .Permalink }}">
-{{ with partial "thumbnail.html" . | default (partial "settings.html" .).preset }}<img loading="lazy" src="{{ . }}" alt="">{{ end }}
-<div><time>{{ .Date.Format "2006.01.02" }}</time><br><strong>{{ .Title }}</strong></div></a></article>
+<article class="li"{{ if eq $.Section "articles" }} data-tags="{{ .Params.tags | jsonify }}" data-categories="{{ .Params.categories | jsonify }}"{{ end }}><a href="{{ .RelPermalink }}">
+{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}
+<div><time>{{ .Date.Format "2006.01.02" }}</time>{{ with (partial "settings.html" .).category }}　<small>{{ . }}</small>{{ end }}<br><strong>{{ .Title }}</strong>{{ if $garden }}{{ with .Description | default .Plain | plainify | truncate 80 }}<span class="excerpt">{{ . }}</span>{{ end }}{{ end }}</div></a></article>
 {{ if eq $i 2 }}{{ partial "slot.html" (dict "page" $ "name" "list") }}{{ end }}
 {{ end }}
 {{ end }}
-{{ if and (gt $pager.TotalPages 1) (not (and .IsHome (eq $pager.PageNumber 1))) }}<div class="bar">{{ with $pager.Prev }}<a href="{{ .URL }}">← 前へ</a>{{ end }}{{ with $pager.Next }}<a href="{{ .URL }}">次へ →</a>{{ end }}</div>{{ end }}
+{{ if eq .Section "articles" }}
+<div class="bar" id="pages" aria-label="ページ送り"></div>
+{{ else if and (gt $pager.TotalPages 1) (not (and .IsHome (eq $pager.PageNumber 1))) }}<div class="bar">{{ with $pager.Prev }}<a href="{{ .URL }}">← 前へ</a>{{ end }}{{ with $pager.Next }}<a href="{{ .URL }}">次へ →</a>{{ end }}</div>{{ end }}
 {{ end }}

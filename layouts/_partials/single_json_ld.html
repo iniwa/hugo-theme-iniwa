@@ -25,6 +25,6 @@
   "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
   "author" (dict "@type" "Person" "name" (.Site.Params.author.name | default .Site.Title))
   "publisher" $publisher
-  "description" (.Params.description | default (.Summary | plainify | truncate 160))
+  "description" (.Description | default (.Summary | plainify | truncate 160))
 }}
 <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>

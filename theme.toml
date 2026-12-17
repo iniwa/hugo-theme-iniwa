@@ -5,7 +5,7 @@ description = "A Japanese blog and diary theme derived from Robust."
 homepage = "https://github.com/iniwa/hugo-theme-iniwa"
 tags = ["blog", "responsive", "custom"]
 features = ["sticky-sidebar", "toc", "accordion"]
-min_version = '0.158.0'
+min_version = '0.171.0'
 
 [author]
   name = "iniwa"

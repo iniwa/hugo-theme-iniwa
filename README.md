@@ -6,7 +6,7 @@ It includes site-specific navigation and links. Review those before reuse.
 
 ## Install and pin
 
-Use Hugo Extended 0.158.0 or later. Run these commands from a new site root.
+Use Hugo Extended 0.171.0 or later. Run these commands from a new site root.
 Both sites retain the directory name used by their build scripts.
 
 ```sh
@@ -20,7 +20,16 @@ data and service configuration in the site. For existing checkouts run
 `git submodule sync -- themes/robust-iniwa` followed by
 `git submodule update --init -- themes/robust-iniwa`.
 
-To update each site, replace COMMIT with the same published main SHA.
+Set `params.analytics_host` to the production hostname (for example
+`iniwach.com` or `diary.iniwach.com`) in each site's `config/production/config.toml`.
+Google Analytics and Umami load only on that exact HTTPS host; preview hosts and
+localhost keep the scripts unloaded even though Pages Preview uses the production
+Hugo config.
+
+## Update the pinned version
+
+Replace COMMIT with a published main SHA. Remove temporary site overrides once
+their changes are included in the pinned theme.
 
 ```sh
 git -C themes/robust-iniwa fetch origin main

@@ -7,15 +7,33 @@
     window.umami?.track?.(name)
   }
   const peer = document.body.dataset.peer
+  const production = document.body.dataset.theme === 'garden' ? 'diary.iniwach.com' : 'iniwach.com'
+  function prepareLink(a) {
+    if (!['http:', 'https:'].includes(a.protocol) || a.origin === location.origin) return
+    if (a.hostname === production) {
+      const url = new URL(a.href)
+      url.host = location.host
+      url.protocol = location.protocol
+      a.href = url.href
+    } else if (!a.hasAttribute('download') && !a.closest('.img-view')) {
+      a.target = '_blank'
+      a.relList.add('noopener')
+    }
+  }
+  all('a[href]').forEach(prepareLink)
   const os = matchMedia('(prefers-color-scheme: dark)')
   let mode = ''
   try { mode = localStorage.appearance || '' } catch {}
   function paint() {
     document.documentElement.classList.toggle('dark', mode ? mode === 'dark' : os.matches)
-    $('#mode').title = '配色切替 · ' + (mode || 'OS')
+    const button = $('#mode')
+    const dark = document.documentElement.classList.contains('dark')
+    button.textContent = dark ? '☀' : '☾'
+    button.title = dark ? 'ライトモードに切り替え' : 'ダークモードに切り替え'
+    button.setAttribute('aria-label', button.title)
   }
   $('#mode').onclick = () => {
-    mode = mode === 'light' ? 'dark' : mode === 'dark' ? '' : 'light'
+    mode = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
     try { localStorage.appearance = mode } catch {}
     paint()
   }
@@ -42,19 +60,77 @@
   })
   filters[0]?.click()
   const norm = s => s.normalize('NFKC').toLowerCase()
-  all('[data-tag]').forEach(b => b.onclick = () => {
-    b.setAttribute('aria-pressed', b.getAttribute("aria-pressed") !== 'true')
-    const selected = all('[data-tag][aria-pressed=true]').map(x => norm(x.dataset.tag))
-    let count = 0
-    all('.li[data-tags]').forEach(row => {
-      const tags = (JSON.parse(row.dataset.tags) || []).map(norm)
-      row.hidden = !selected.every(t => tags.includes(t))
-      if (!row.hidden) count++
+  const pages = $('#pages')
+  if (pages) {
+    const size = 10
+    const rows = all('.li[data-tags]').map(row => ({
+      row,
+      tags: (JSON.parse(row.dataset.tags) || []).map(norm),
+      categories: (JSON.parse(row.dataset.categories) || []).map(norm)
+    }))
+    const buttons = all('[data-category], [data-tag]')
+    function render() {
+      const url = new URL(location.href)
+      const params = url.searchParams
+      const category = norm(params.get('category') || '')
+      const tags = params.getAll('tag').map(norm)
+      for (const b of buttons) {
+        const active = b.dataset.category ? norm(b.dataset.category) === category : tags.includes(norm(b.dataset.tag))
+        b.setAttribute('aria-pressed', active)
+      }
+      if (tags.length) $('#tag-filter').open = true
+      const matches = rows.filter(item =>
+        (!category || item.categories.includes(category)) && tags.every(t => item.tags.includes(t)))
+      const total = Math.ceil(matches.length / size)
+      const page = Math.max(1, Math.min(total, parseInt(params.get('page'), 10) || 1))
+      rows.forEach(({row}) => row.hidden = true)
+      matches.slice((page - 1) * size, page * size).forEach(({row}) => row.hidden = false)
+      $('#count').textContent = matches.length + ' 件' + (total > 1 ? ' · ' + page + ' / ' + total + ' ページ' : '')
+      pages.replaceChildren()
+      function link(n, label) {
+        params.set('page', n)
+        const a = document.createElement('a')
+        a.href = url.href
+        a.textContent = label
+        pages.append(a)
+      }
+      if (page > 1) link(page - 1, '← 前へ')
+      if (page < total) link(page + 1, '次へ →')
+      pages.hidden = total < 2
+    }
+    for (const b of buttons) b.onclick = () => {
+      const url = new URL(location.href)
+      const params = url.searchParams
+      params.delete('page')
+      if (b.dataset.category) {
+        params.delete('category')
+        if (b.getAttribute('aria-pressed') !== 'true') params.set('category', b.dataset.category)
+      } else {
+        const tags = params.getAll('tag')
+        params.delete('tag')
+        for (const tag of tags) if (norm(tag) !== norm(b.dataset.tag)) params.append('tag', tag)
+        if (b.getAttribute('aria-pressed') !== 'true') params.append('tag', b.dataset.tag)
+      }
+      history.pushState(null, '', url)
+      render()
+    }
+    window.addEventListener('popstate', render)
+    render()
+  } else {
+    all('[data-tag]').forEach(b => b.onclick = () => {
+      b.setAttribute('aria-pressed', b.getAttribute("aria-pressed") !== 'true')
+      const selected = all('[data-tag][aria-pressed=true]').map(x => norm(x.dataset.tag))
+      let count = 0
+      all('.li[data-tags]').forEach(row => {
+        const tags = (JSON.parse(row.dataset.tags) || []).map(norm)
+        row.hidden = !selected.every(t => tags.includes(t))
+        if (!row.hidden) count++
+      })
+      $('#count').textContent = count + ' 件'
     })
-    $('#count').textContent = count + ' 件'
-  })
+  }
   async function json(url) {
-    const r = await fetch(url, {credentials:'omit', signal:AbortSignal.timeout(4500)})
+    const r = await fetch(url, {credentials:'same-origin', signal:AbortSignal.timeout(4500)})
     if (!r.ok) throw Error()
     return r.json()
   }
@@ -66,23 +142,42 @@
   json(peer + '/latest.json').then(data => {
     const a = $('.peer a')
     a.href = destination(peer, data.url)
+    prepareLink(a)
     a.append('　' + data.title)
   }).catch(() => {})
   const stream = $('.stream')
   if (stream?.dataset.status) json(stream.dataset.status).then(d => {
-    if (d.live === true) stream.querySelector('span').textContent = '● 配信中　視聴する ↗'
+    if (d.live === true) stream.querySelector('span').textContent = '● 配信中　視聴する'
   }).catch(() => {})
+  all('dialog').forEach(panel => {
+    let outsidePointer = null
+    function outside(e) {
+      const box = panel.getBoundingClientRect()
+      return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom
+    }
+    panel.addEventListener('pointerdown', e => {
+      outsidePointer = e.button === 0 && outside(e) ? e.pointerId : null
+    })
+    panel.addEventListener('pointercancel', () => { outsidePointer = null })
+    panel.addEventListener('pointerup', e => {
+      if (outsidePointer === e.pointerId && outside(e)) panel.close()
+      outsidePointer = null
+    })
+  })
   const dialog = $('#search'), input = $('#search input'), cross = $('#search [type=checkbox]')
   const cache = new Map()
   let version = 0, timer
   async function search() {
     const id = ++version
-    const words = norm(input.value.trim()).split(/\s+/)
+    clearTimeout(timer)
     const results = $('#results')
     const status = $('#search small')
     results.replaceChildren()
+    status.textContent = ''
+    if (!input.value.trim()) return
+    const words = norm(input.value.trim()).split(/\s+/)
     status.textContent = '検索中…'
-    let failed = false
+    const failed = []
     for (const base of cross.checked ? [location.origin, peer] : [location.origin]) {
       try {
         if (!cache.has(base)) cache.set(base, json(base + '/index.json'))
@@ -94,30 +189,47 @@
           const a = document.createElement('a')
           a.href = destination(base, row.url)
           a.className = 'row'
-          a.textContent = (base === peer ? '↗ ' : '') + row.title
+          a.textContent = row.title
+          prepareLink(a)
           results.append(a)
         }
       } catch {
+        if (id !== version) return
         cache.delete(base)
-        failed = true
+        failed.push(base === peer ? new URL(peer).hostname : 'このサイト')
       }
     }
     if (id !== version) return
-    status.textContent = results.childElementCount + ' 件' + (failed ? ' · 一部の検索データを取得できません' : '')
-    if (!failed && !results.childElementCount) track('search_empty')
+    status.textContent = results.childElementCount + ' 件' + (failed.length ? ' · ' + failed.join('、') + ' の検索データを取得できません' : '')
+    if (!failed.length && !results.childElementCount) track('search_empty')
   }
-  function open(query) {
-    if (typeof query === 'string') input.value = query
+  function open() {
+    input.value = ''
     dialog.showModal()
     track('search')
     search()
   }
   $('#find').onclick = () => open()
-  all('[data-query]').forEach(b => b.onclick = () => open(b.dataset.query))
-  input.oninput = () => {clearTimeout(timer); timer = setTimeout(search, 180)}
+  all('[data-query]').forEach(b => b.onclick = () => open())
+  input.oninput = () => {
+    ++version
+    clearTimeout(timer)
+    if (!input.value.trim()) return search()
+    timer = setTimeout(search, 180)
+  }
   cross.onchange = search
   $('#clear').onclick = () => {input.value = ''; search(); input.focus()}
   if (new URLSearchParams(location.search).has('ads')) all('.preview-ad').forEach(el => el.hidden = false)
+  const copy = $('[data-copy-url]')
+  if (copy) copy.onclick = async () => {
+    const status = $('.article-share small')
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copyUrl)
+      status.textContent = 'URLをコピーしました'
+    } catch {
+      status.textContent = 'コピーできませんでした。記事URL：' + copy.dataset.copyUrl
+    }
+  }
   const body = $('.article-body')
   if (!body) return
   const middle = $('article [data-placement=middle],article [data-preview=middle]')
@@ -129,9 +241,9 @@
   const toc = $('.toc')
   const narrow = matchMedia('(max-width: 1000px)')
   function move() {
-    if (!toc || !$('aside')) return
+    if (!toc || !$('.sidebar')) return
     if (narrow.matches) body.before(toc)
-    else $('aside').prepend(toc)
+    else $('.sidebar').append(toc)
   }
   move()
   narrow.onchange = move
@@ -173,33 +285,62 @@
     })
     bar.firstChild?.click()
   })
-  const viewer = $('#viewer'), target = $('#viewer img')
+  const viewer = $('#viewer')
+  if (!viewer) return
+  const stage = $('#viewer .stage'), toggle = $('#viewer .zoom-toggle')
+  const status = $('#viewer [role=status]')
   const pics = all('.sn img').filter(im => !im.closest('a') || im.closest('.img-view') || /\.(png|jpe?g|gif|webp|avif)$/i.test(im.closest('a').pathname))
   let index = 0, start
+  function zoom(active) {
+    viewer.classList.toggle('zoom', active)
+    toggle.setAttribute('aria-label', active ? '縮小' : '拡大')
+    stage.scrollTo(0, 0)
+  }
   function show(i) {
     index = (i + pics.length) % pics.length
-    viewer.classList.remove('zoom')
     const im = pics[index]
-    target.src = im.closest('a')?.href || im.currentSrc || im.src
-    target.alt = im.alt
+    toggle.hidden = true
+    zoom(false)
+    status.textContent = '読み込み中…'
+    const image = new Image()
+    toggle.replaceChildren(image)
+    image.alt = im.alt
+    image.onload = () => {
+      if (image.parentNode !== toggle) return
+      status.textContent = ''
+      toggle.hidden = false
+    }
+    image.onerror = () => {
+      if (image.parentNode === toggle) status.textContent = '画像を読み込めませんでした'
+    }
+    image.src = im.closest('a')?.href || im.currentSrc || im.src
     $('#viewer small').textContent = (index+1)+' / '+pics.length+'　'+im.alt
     if (!viewer.open) viewer.showModal()
   }
   pics.forEach((im,i) => {
-    im.onclick = e => {e.preventDefault(); show(i)}
     if (!im.closest('a')) {
+      im.onclick = () => show(i)
       im.tabIndex = 0
       im.onkeydown = e => {if (e.key === 'Enter') show(i)}
     } else im.closest('a').onclick = e => {e.preventDefault();show(i)}
   })
-  const buttons = all('#viewer button')
-  buttons[0].onclick = () => show(index-1)
-  buttons[1].onclick = () => viewer.classList.toggle('zoom')
-  buttons[2].onclick = () => show(index+1)
-  buttons[3].onclick = () => viewer.close()
-  viewer.ontouchstart = e => start = e.touches[0].clientX
-  viewer.ontouchend = e => {
-    const dx = e.changedTouches[0].clientX-start
-    if (!viewer.classList.contains('zoom') && Math.abs(dx)>60) show(index+Math.sign(-dx))
+  $('#viewer .prev').onclick = () => show(index-1)
+  $('#viewer .next').onclick = () => show(index+1)
+  $('#viewer .close').onclick = () => viewer.close()
+  toggle.onclick = () => zoom(!viewer.classList.contains('zoom'))
+  stage.ontouchstart = e => {
+    start = e.touches.length === 1 && !viewer.classList.contains('zoom') ? e.touches[0] : null
   }
+  stage.ontouchcancel = () => { start = null }
+  stage.addEventListener('touchend', e => {
+    if (!start) return
+    const end = e.changedTouches[0]
+    const dx = end.clientX - start.clientX
+    const dy = end.clientY - start.clientY
+    start = null
+    if (Math.abs(dx) > Math.max(60, Math.abs(dy))) {
+      e.preventDefault()
+      show(index - Math.sign(dx))
+    }
+  }, {passive:false})
 })()
