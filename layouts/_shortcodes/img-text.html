@@ -1,0 +1,16 @@
+{{/* [new] Keep the image first when the columns wrap, regardless of desktop side. */}}
+{{- $src := .Get "src" -}}
+{{- $side := .Get "side" | default "left" -}}
+{{- if or (not $src) (not (in (slice "left" "right") $side)) -}}
+  {{- errorf "img-text requires src and side=left or right at %s" .Position -}}
+{{- end -}}
+{{- $resource := .Page.Resources.Get $src -}}
+<div class="img-text img-text-{{ $side }}" style="display:flex;flex-wrap:wrap;{{ if eq $side "right" }}flex-direction:row-reverse;{{ end }}align-items:flex-start;gap:1rem;margin:1.5em 0">
+  <figure style="flex:1 1 17rem;min-width:0;margin:0">
+    <img src="{{ with $resource }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}" alt="{{ .Get "alt" | default "" }}"
+      {{ with $resource }}{{ if and (eq .ResourceType "image") (ne .MediaType.SubType "svg") }}width="{{ .Width }}" height="{{ .Height }}"{{ end }}{{ end }}
+      loading="lazy" decoding="async" style="display:block;width:100%;height:auto">
+    {{ with .Get "caption" }}<figcaption style="margin-top:.5em;font-size:.9em">{{ . }}</figcaption>{{ end }}
+  </figure>
+  <div style="flex:1 1 17rem;min-width:0">{{ .Page.RenderString (dict "display" "block") .Inner }}</div>
+</div>
