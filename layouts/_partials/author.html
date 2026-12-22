@@ -10,8 +10,8 @@
 <section class="sidebar">
   <header>AUTHOR</header>
   <div class="author">
-    {{ with .thumbnail }}
-    <a href="/about_me" class="author-thumb" aria-label="{{ $authorName }}のプロフィール" style="background-image: url({{ . | absURL }}); display: block;"></a> <!--AuthorアイコンにURL付与-->
+    {{ with .profile_icon | default .thumbnail }}
+    <a href="/about_me" class="author-thumb" aria-label="{{ $authorName }}のプロフィール" style="background-image: url({{ . | relURL }}); display: block;"></a> <!--AuthorアイコンにURL付与-->
     {{ end }}
     <div class="author-name">{{ .name }}</div>
     <ul class="author-facts">

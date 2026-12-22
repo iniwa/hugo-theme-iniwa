@@ -238,15 +238,6 @@
     if (headings.length > 1) headings[Math.floor(headings.length/2)].before(middle)
     else middle.remove()
   }
-  const toc = $('.toc')
-  const narrow = matchMedia('(max-width: 1000px)')
-  function move() {
-    if (!toc || !$('.sidebar')) return
-    if (narrow.matches) body.before(toc)
-    else $('.sidebar').append(toc)
-  }
-  move()
-  narrow.onchange = move
   const anchors = all('.toc a').map(a => [a,document.getElementById(decodeURIComponent(a.hash.slice(1)))])
   let reached = false
   function progress() {
@@ -254,7 +245,7 @@
     $('progress').value = (innerHeight - rect.top) / Math.max(rect.height,1)
     if (!reached && $('progress').value >= .75) {track('article_scroll_75'); reached = true}
     const active = anchors.filter(([,h]) => h && h.getBoundingClientRect().top <= 90).at(-1)
-    anchors.forEach(([a]) => a.classList.toggle('active', a === active?.[0]))
+    anchors.forEach(([a,h]) => a.classList.toggle('active', !!h && h === active?.[1]))
   }
   window.addEventListener('scroll',progress,{passive:true})
   progress()

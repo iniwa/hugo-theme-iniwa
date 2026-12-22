@@ -1,6 +1,6 @@
 {{/* [new] */}}
 {{ $cms := hugo.Data.cms_settings }}
-<a href="/about_me/" aria-label="プロフィール" title="プロフィール">{{ partial "cat.html" . }}</a>
+<a href="/about_me/" aria-label="プロフィール" title="プロフィール">{{ with site.Params.profile_logo }}<img class="profile-logo{{ if eq site.Params.profile_logo_style "circle" }} profile-logo--circle{{ end }}" src="{{ . | relURL }}" alt="">{{ else }}{{ partial "cat.html" . }}{{ end }}</a>
 <div><h3>{{ $cms.profile.name | default site.Params.author.name }}</h3>
 <p>{{ $cms.profile.intro | default site.Params.description }}</p></div>
 <div class="tags">{{ range $cms.links }}<a href="{{ .url }}">{{ .title }}</a>{{ end }}</div>
@@ -8,6 +8,10 @@
 <hr><h3>カテゴリー</h3>
 {{ partial "term-links.html" site.Taxonomies.categories.ByCount }}
 <hr><a href="/categories/">カテゴリー/タグ</a> · <a href="/archives/">投稿月から探す</a>
+{{ end }}
+{{ $showPopular := eq site.Params.theme_variant "tech" }}
+{{ if isset site.Params "popular_enabled" }}{{ $showPopular = site.Params.popular_enabled }}{{ end }}
+{{ if $showPopular }}
 {{ $popular := slice }}
 {{ range $cms.popular }}
   {{ with site.GetPage . }}
@@ -16,6 +20,8 @@
 {{ end }}
 {{ with first 5 $popular }}
 <hr><h3>人気記事</h3>
+{{ if eq site.Params.popular_style "boxed" }}<div class="popular-links">{{ end }}
 {{ range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+{{ if eq site.Params.popular_style "boxed" }}</div>{{ end }}
 {{ end }}
 {{ end }}

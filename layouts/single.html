@@ -32,6 +32,9 @@
 {{ range $old,$new := index (hugo.Data.display_fixes | default dict) .RelPermalink }}
   {{ $article = replace $article $old $new }}
 {{ end }}
+{{ if and (in (slice "tech" "garden") site.Params.theme_variant) $s.toc (strings.Contains .TableOfContents "<li") }}
+<div class="mobile-toc"><details open class="toc"><summary>目次</summary>{{ replace .TableOfContents "TableOfContents" "MobileTableOfContents" | safeHTML }}</details></div>
+{{ end }}
 <div class="article-body">{{ $article | safeHTML }}</div>
 {{ partial "slot.html" (dict "page" . "name" "middle") }}
 {{ partial "slot.html" (dict "page" . "name" "end") }}

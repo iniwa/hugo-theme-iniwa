@@ -1,6 +1,6 @@
 {{/* [new] */}}
 {{ $type := .Get "type" }}
 {{ if eq $type "divider" }}<hr>
-{{ else if in (slice "spoiler" "tab") $type }}<details class="{{ $type }}"><summary>{{ .Get "title" | default "ネタバレを表示" }}</summary>{{ .Inner | markdownify }}</details>
+{{ else if in (slice "spoiler" "tab") $type }}{{ partial "shortcode-accordion.html" (dict "title" (.Get "title" | default "ネタバレを表示") "content" .Inner) }}
 {{ else if in (slice "card" "button") $type }}<a class="note {{ $type }}" href="{{ .Get "url" }}">{{ .Get "title" }} ↗</a>
 {{ else }}<div class="note {{ $type }}">{{ with .Get "title" }}<strong>{{ . }}</strong>{{ end }}{{ .Inner | markdownify }}</div>{{ end }}

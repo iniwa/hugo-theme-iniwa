@@ -199,12 +199,112 @@ hugo --environment production --printPathWarnings
 ### 共通の機能
 
 - **検索**：ヘッダーの検索ボタンでダイアログを開き、`/index.json` を検索します。検索語は NFKC 正規化・小文字化して複数語の AND で照合し、タイトル・説明・本文・タグが対象です。`draft: true`、`indexable: false`（または `noindex: true`）、URL に `/_draft/` を含むページは索引から外れます。`/index.json` は本文を含む公開ファイルです。初期状態では同じサイトだけを検索し、「両サイトから探す」にチェックすると相手サイトの `/index.json` と `/latest.json` も参照します（相手サイト側の CORS 許可が必要です）。
-- **目次**：記事に `h2` などの見出しがあれば、右サイドバーに目次を表示します。1000px 以下では本文の直前に移動し、`details` で開閉できます。`toc: false` で非表示にできます。
+- **目次**：`theme_variant` が `tech` または `garden` で、記事に `h2` などの見出しがあれば、右サイドバーに目次を表示します。1000px 以下では本文直前の目次に切り替わり、JavaScript が無効でも `details` で開閉できます。記事の front matter や `data/cms_settings.toml` の `toc: false` で両方を非表示にできます。
 - **明暗の切り替え**：初回は OS の配色設定に従い、ヘッダーのボタン（☾／☀）を押すたびにライトとダークを切り替えて `localStorage` に記憶します。tech は青系、garden は暖色系の暗色になります。
+- **記事を読む**：見出しの追従表示と読書進捗、前後の記事、関連記事・シリーズ・関連制作物へのカード、カテゴリー・タグ・パンくずを組み合わせます。コードのコピー、共有 URL のコピー、記事画像の拡大・前後送りにも対応します。
+- **画像とリンクの自動処理**：
+  - Markdown 画像（`layouts/_markup/render-image.html`）はページバンドル → `assets/` の順で解決し、メタ情報のある画像には `width`・`height` を自動付与します。既定は `loading="lazy"`・`decoding="async"` で、ファーストビューなど優先読み込みしたい画像は front matter の `eager_images`（文字列または配列）や属性 `loading="eager"` で切り替えられます。
+  - 外部 Web リンク（`layouts/_markup/render-link.html`）は自動で `target="_blank"` と `rel="noopener"` を付け、対象のアフィリエイトドメイン（Amazon・楽天・A8.net 等）には `rel="sponsored noopener"` を付与します。
+- **検索・SNS 向けメタ情報**：`layouts/_partials/meta.html` と各種 JSON-LD テンプレートで、`description`（記事 `description` → 本文抜粋 160 文字 → サイト説明）、`canonical`・`og:url`（一覧 2 ページ目以降はページャー URL に一致）、`og:locale`（region 判定時のみ出力）、`article:published_time` / `article:modified_time`、Website / Single / Breadcrumb 構造化データを出力します。
 - **サイト固有の素材**：テーマに同梱しているのは `static/images/default.jpg`（OGP の既定画像）、インライン SVG のアイコン・ブランドの猫・tech の特集背景（`layouts/_partials/tower.html`）、`static/js/tooltip.js` などです。次の素材はテーマに含まれないため、サイト側で用意します（サンプルの画像では自作のサンプル素材を使っています）。
   - `static/images/skyline.svg`：`assets/astra.css` がフッター背景のマスクに参照します。未設置でも表示は崩れませんが、用意するとページ下部にシルエットが出ます。
   - `static/images/favicon.ico`：既定のファビコン。`params.favicon` で変更できます。
   - 記事のサムネイル・カバー画像、`params.author.thumbnail` などのプロフィール・OGP 用画像。
+
+Hugo 自体にも目次、タクソノミー、ショートコードやレンダリングフックの仕組みがあります。このテーマでは、それらを上記の画面や記事向けの表示に組み合わせています。
+
+### この版とサイト側上書きの区別
+
+このリポジトリの配布内容とサイト側上書きの境界は次のとおりです。
+
+| 区分 | 含まれるもの |
+| --- | --- |
+| **この版** | `tech` / `garden` の 2 形式、記事表示設定の継承、`box`・`accordion`・`codefile`・`img-view`・`img`・`img-text`・`tip`、画像・リンクの自動処理、検索・目次・明暗切替、OGP 検証・計測/広告の安全設計、Google Fonts、キャッシュ同期スクリプト（`scripts/sync-version.mjs`） |
+| **v1.0.0 タグ** | 以前の固定版です。`img-text` やこの版の目次・プロフィール・人気記事の改善は含みません |
+| **サイト側の上書き・固有設定** | サイト固有のロゴ・原稿・`static/images/skyline.svg`・配信設定（`_headers` 等）、および作者の編集版で先行利用している一時上書き（`layouts/_shortcodes/img-text.html`、モバイル/PC 目次の切替調整、人気記事枠・ロゴ円形背景など。公開版の固定更新時に整理予定） |
+
+## 記事で使う設定とショートコード
+
+記事ごとに表示を変えるには front matter に指定します。例えば、読了時間・注意書き・動作確認・更新履歴を表示し、公開済みの別記事を関連記事として指定できます。
+
+```yaml
+---
+title: "Hugo の設定メモ"
+date: 2026-01-15
+categories: ["技術"]
+reading: true
+toc: true
+warning: "設定は利用するバージョンに合わせて確認してください。"
+tested:
+  date: "2026-01-15"
+  version: "Hugo 0.171.0"
+history:
+  - "2026-01-15 初版"
+related: ["/tech/hello"]
+---
+```
+
+`related`・`series`・`projects` はサイト内のページを指す配列です（下書きは自動で除外されます）。`rss: false` は RSS から除外し、`featured: false` はトップへの掲載を止めます。サイト全体と先頭カテゴリーの初期値も、手書きの `data/cms_settings.toml` に設定できます。
+
+```toml
+[defaults]
+  reading = true
+  toc = true
+
+[categories."技術"]
+  toc = false
+```
+
+この例では「技術」の記事は目次なしが初期値ですが、記事に `toc: true` と書けば表示されます。設定は項目ごとに組込値、`defaults`、先頭カテゴリー、記事の順で上書きし、`false` や空配列も明示値として扱います（`"inherit"` は上位の値を継承します）。
+
+### 公開版で使えるショートコード
+
+本文では次のショートコードを使えます。`box` は `warning`、`point` などの囲み枠を作り、`accordion` は内容を折りたたみます。
+
+```markdown
+{{< box type="warning" title="注意" >}}
+作業前に設定を確認してください。
+{{< /box >}}
+
+{{< accordion title="補足を開く" >}}
+詳細な説明をここに書きます。
+{{< /accordion >}}
+
+{{< codefile file="hugo.toml" lang="toml" lines="2" >}}
+[params]
+  theme_variant = "tech"
+{{< /codefile >}}
+```
+
+- **`box`**：`type="warning"` / `"point"` などの囲み枠（`title` 任意）、`type="divider"`（区切り線 `<hr>`）、`type="spoiler"` / `"tab"`（既定見出し「ネタバレを表示」の `<details>` 折りたたみ）、`type="card"` / `"button"`（`title` と `url` を指定するリンク）。
+- **`accordion`**：`<details class="sc-accordion">` による折りたたみ（既定見出し `Details`）。`box type="spoiler"` / `"tab"` も同じ枠と余白で表示します。両方とも初期状態は閉じており、JavaScript 不要で開閉し、内側を Markdown として描画します。
+- **`codefile`**：ファイル名と行番号を表示し、`lines` で強調行を指定します（`lang` 省略時は `text`）。
+- **`img-view`**：記事と同じページバンドル内の画像をグリッド表示し、幅 300px の WebP サムネイルを自動生成します（先頭の数値で列数指定、省略時は 3 列）。
+- **`img`**：単独画像にキャプションやリンク先を付けます（`src`、`caption`、`href`、`w`、`h`、`class`、`loading="lazy"|"eager"`）。
+- **`tip`**：語句に hover / focus / click で開くインライン注釈を付けます（Escape で閉じます）。
+
+```markdown
+{{< img-view 2 "photo1.jpg" "photo2.jpg" >}}
+
+{{< img src="images/sample.jpg" caption="画面の例" loading="lazy" >}}
+
+これは {{< tip "Hugo の記事と画像をまとめる単位" >}}ページバンドル{{< /tip >}} の例です。
+```
+
+### 画像と文章の横並び（`img-text`）
+
+`img-text` はこの版に収録しています。サイト全体の追加設定は不要です。作者のサイト編集版では一時上書きとして先行利用しており、テーマの固定更新時に照合・整理します。
+
+```markdown
+{{< img-text src="screen.png" alt="設定画面の例" caption="設定画面" >}}
+画像の横に並べたい説明文を Markdown で書きます。
+{{< /img-text >}}
+```
+
+- **`src`（必須）**：ページバンドル内の画像ファイル名、または画像 URL。ページバンドル内のラスター画像では `width`・`height` を自動付与し、`loading="lazy"`・`decoding="async"` で出力します。
+- **`side`（任意・既定 `"left"`）**：`"left"` で左に画像・右に文章、`"right"` で右に画像・左に文章になります（`"left"` / `"right"` 以外はビルドエラー）。
+- **`alt` / `caption`（任意）**：代替テキストと図のキャプションを指定できます。
+- **狭い画面での折り返し**：各列 `flex: 1 1 17rem` で折り返し、画面幅が狭いときは `side` の指定に関係なく「画像が先・文章が後」の縦並びになります。
 
 ## 自分のサイトに合わせる
 
@@ -242,7 +342,13 @@ hugo --environment production --printPathWarnings
   caption = "制作の記録を読む"
 ```
 
-`works.path` はサイト内の公開記事を指します。独立した一覧ページを作る場合は `content/works/_index.md`、リンク集には `content/links/_index.md` を用意します。人気記事を tech のサイドバーに出す場合は、公開記事のパスを `popular = ["/tech/hello", "/tech/another"]` のように並べます（最大5件）。
+`works.path` はサイト内の公開記事を指します。独立した一覧ページを作る場合は `content/works/_index.md`、リンク集には `content/links/_index.md` を用意します。人気記事には `data/cms_settings.toml` のトップレベルに `popular = ["/tech/hello", "/tech/another"]` のように公開記事のパスを並べます（最大5件。存在しないページと下書きは除外）。JSON でも同じ `popular` 配列を使えます。
+
+人気記事は既定で tech のみ表示し、対象記事がなければ見出しも表示しません。サイト設定の `[params]` で `popular_enabled = false` にすると非表示、`true` にすると garden でも表示できます。枠付きリンクにするには `popular_style = "boxed"` を指定します。未指定時は従来の枠なし表示です。
+
+プロフィール画像は既定でテーマの猫アイコンです。サイト側に画像を用意し、`[params]` に `profile_logo = "images/profile-logo.png"` のように指定すると画像に切り替わります。さらに `profile_logo_style = "circle"` を指定すると、白い円形背景と余白を付けます。画像の素材とパスはサイト側で管理します。
+
+旧 AUTHOR 欄の partial を利用する場合、`[params.author]` の `profile_icon` に画像パスを指定できます。未指定時は `thumbnail` を使います。画像URLは相対URLとして解決され、画像素材と設定値はサイト側で管理します。この設定は現行プロフィールカードの `profile_logo` や OGP 用の `thumbnail` とは別です。
 
 ### 検索と画像
 
@@ -302,18 +408,23 @@ git add .gitmodules themes/hugo-theme-iniwa
 git commit -m "Add hugo-theme-iniwa"
 ```
 
-## 作者のサイトで使っている任意の連携
+## 作者のサイトで使っている任意の連携と安全設計
 
-- **アクセス解析**：Google Analytics や Umami を設定する場合、`config/production/config.toml` の `[params]` に `analytics_host = "example.org"` のように本番ホスト名を指定します。HTTPS かつホスト名が完全一致する場合だけ読み込むため、本番設定で生成した別ホストのプレビューや localhost では読み込みません。
-- **外部コンテンツ**：Memos は `params.memos_url`、Google Fonts は `params.googlefonts` で指定します。利用する場合だけ自分のサービスに合わせて設定してください。
-- **OGP の事前生成**：作者の Cloudflare Pages 環境では Node.js とサイト側のビルド設定を用意し、サイトルートで `node themes/hugo-theme-iniwa/scripts/build-pages.mjs` を実行します。対象コミットの画像マニフェストを検証してから Hugo を起動します。マニフェストの不足や不正はビルドエラーになります。別途 `params.og_worker_url` を指定した環境では、マニフェスト画像がない場合に Worker を利用できます。通常のローカル表示は上記の Hugo コマンドだけで行えます。`themes/robust-iniwa` のまま使っているサイトは、このコマンドの `themes/hugo-theme-iniwa` を `themes/robust-iniwa` に読み替えてください。
+- **アクセス解析（本番ホスト限定）**：Google Analytics や Umami を設定する場合、`config/production/config.toml` の `[params]` に `analytics_host = "example.org"` のように本番ホスト名を指定します。本番ビルドかつブラウザー側で `https:` とホスト名が完全一致するときだけ動的読込するため、`hugo server` や Pages Preview では計測しません。Umami は `[params.umami]`（`website_id`、`script_url`、任意の読了計測 `engagement.enabled` / `section_pattern`）で設定します。
+- **広告配信の多段ゲート（既定は停止）**：サイト確認用メタタグ（`params.adsense_verification`）と広告配信（`params.adsense_client_id`）を分離しています。広告スクリプトと手動枠（`layouts/_partials/ad.html`・`slot.html`）は、`layouts/_partials/ads-active.html` で以下を**すべて**満たすときだけ出力されます。
+  - 本番ビルド（`hugo.IsProduction`）かつ `hugo server` でない
+  - `baseURL` と `params.ads_delivery_url` が一致する
+  - `params.ads_approved = true`、`params.consent_ready = true`、`data/cms_settings` の `ads_enabled = true`
+  - 記事に `no_ads: true` が無く、継承後の `ads` が `"on"` かつ `params.adsense_client_id` が空でない
+- **OGP の事前生成とビルド検証**：作者の Cloudflare Pages 環境では Node.js とサイト側のビルド設定を用意し、サイトルートで `node themes/hugo-theme-iniwa/scripts/build-pages.mjs` を実行します。対象コミットの `data/ogp_manifest.json` を検証してから Hugo を起動し、マニフェストの欠損や不正な HTTPS URL があればビルドエラーで停止します。マニフェストが無いローカル環境では `params.og_worker_url` → 記事画像（`thumbnail` / `image`） → `params.author.thumbnail` → 同梱 `images/default.jpg` の順にフォールバックします。通常のローカル表示は上記の Hugo コマンドだけで行えます。`themes/robust-iniwa` のまま使っているサイトは、コマンド中の `themes/hugo-theme-iniwa` を `themes/robust-iniwa` に読み替えてください。
+- **外部コンテンツ**：Google Fonts は `params.googlefonts` を指定したときだけ有効になります。利用しない場合は未設定（またはコメントアウト）のままにしてください。
 
 ## Robust からの変更点
 
 | 区分 | 対象 | 内容 |
 | --- | --- | --- |
 | [mod] | `layouts`、`assets` | 記事レイアウト、2種類の表示形式、ショートコード、スタイルのフィンガープリント付与 |
-| [new] | `assets/js`、`static/js` | 任意の閲覧行動計測、Memos 連携、ツールチップ |
+| [new] | `assets/js`、`static/js` | 任意の閲覧行動計測、ツールチップ |
 | [new] | `scripts` | OGP マニフェストの検証とテスト |
 
 ## ライセンスとクレジット

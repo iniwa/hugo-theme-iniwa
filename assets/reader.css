@@ -53,6 +53,9 @@ progress{position:fixed;top:0;left:0;width:100%;height:4px;z-index:5;accent-colo
 #viewer .bar button{padding:0 12px}
 @media(min-width:1001px){.sidebar>.toc{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;margin-top:18px;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--round)}}
 @media(max-width:1000px){.sn .toc{display:block}.g .hero h1{max-width:none}}
+.mobile-toc{display:none}
+.sidebar .profile-logo--circle{display:block;width:64px;height:64px;object-fit:contain;padding:8px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+@media(max-width:1000px){.sidebar>.toc{display:none}.mobile-toc{display:block}.sn .mobile-toc .toc{border:1px solid var(--line);border-radius:var(--round);background:var(--paper);padding:18px}}
 @media(max-width:800px){
 #menu.open{display:grid;position:absolute;top:66px;right:4%;z-index:4;border:1px solid var(--line);padding:20px;background:var(--paper);gap:5px}
 .hero:not(.letter) :is(h1,p){max-width:none}
@@ -68,6 +71,7 @@ progress{position:fixed;top:0;left:0;width:100%;height:4px;z-index:5;accent-colo
 .term-links a{justify-content:space-between}
 .term-links small,.li small,.highlights small:first-child{color:var(--accent);flex:none}
 aside .term-links a{padding:8px 12px}
+.popular-links{display:grid;gap:8px}.popular-links a{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:var(--round);color:var(--ink);text-decoration:none}.popular-links a:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
 .folder{margin-bottom:12px}
 .folder summary{margin-bottom:8px}
 .panel summary{cursor:pointer;font-weight:bold}
