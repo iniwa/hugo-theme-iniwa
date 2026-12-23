@@ -276,8 +276,8 @@ related: ["/tech/hello"]
 {{< /codefile >}}
 ```
 
-- **`box`**：`type="warning"` / `"point"` などの囲み枠（`title` 任意）、`type="divider"`（区切り線 `<hr>`）、`type="spoiler"` / `"tab"`（既定見出し「ネタバレを表示」の `<details>` 折りたたみ）、`type="card"` / `"button"`（`title` と `url` を指定するリンク）。
-- **`accordion`**：`<details class="sc-accordion">` による折りたたみ（既定見出し `Details`）。`box type="spoiler"` / `"tab"` も同じ枠と余白で表示します。両方とも初期状態は閉じており、JavaScript 不要で開閉し、内側を Markdown として描画します。
+- **`box`**：`type="warning"` / `"point"` などの囲み枠（`title` 任意）、`type="divider"`（区切り線 `<hr>`）、`type="card"` / `"button"`（`title` と `url` を指定するリンク）。
+- **`accordion`**：`<details class="sc-accordion">` による折りたたみ（既定見出し `Details`）。ネタバレの表示にも使えます。初期状態は閉じており、JavaScript 不要で開閉し、内側を Markdown として描画します。
 - **`codefile`**：ファイル名と行番号を表示し、`lines` で強調行を指定します（`lang` 省略時は `text`）。
 - **`img-view`**：記事と同じページバンドル内の画像をグリッド表示し、幅 300px の WebP サムネイルを自動生成します（先頭の数値で列数指定、省略時は 3 列）。
 - **`img`**：単独画像にキャプションやリンク先を付けます（`src`、`caption`、`href`、`w`、`h`、`class`、`loading="lazy"|"eager"`）。

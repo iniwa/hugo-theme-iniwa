@@ -259,23 +259,6 @@
     }
     pre.before(b)
   })
-  all('.tabs').forEach(group => {
-    const tabs = Array.from(group.querySelectorAll('.tab'))
-    const bar = document.createElement('div')
-    bar.className = 'filters'
-    group.prepend(bar)
-    tabs.forEach(tab => {
-      const b = document.createElement('button')
-      b.textContent = tab.querySelector('summary').textContent
-      b.onclick = () => tabs.forEach((x,i) => {
-        x.hidden = tab !== x
-        x.open = tab === x
-        bar.children[i].setAttribute('aria-pressed', x.open)
-      })
-      bar.append(b)
-    })
-    bar.firstChild?.click()
-  })
   const viewer = $('#viewer')
   if (!viewer) return
   const stage = $('#viewer .stage'), toggle = $('#viewer .zoom-toggle')
