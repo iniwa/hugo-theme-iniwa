@@ -7,7 +7,15 @@
 <div class="crumb"><a href="/">ホーム</a>{{ with .CurrentSection }}{{ if not .IsHome }} / <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }} / {{ .Title }}</div>
 <article class="sn">
 <h1>{{ .Title }}</h1>
-<time>{{ .Date.Format "2006.01.02" }}{{ if gt .Lastmod .Date }}　更新 {{ .Lastmod.Format "2006.01.02" }}{{ end }}{{ if $s.reading }}　約 {{ .ReadingTime }} 分{{ end }}</time>
+<div class="article-meta">
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+  {{ if gt .Lastmod .Date }}<span>更新 <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006.01.02" }}</time></span>{{ end }}
+  {{ if or $s.char_count $s.reading }}
+    {{ $count := len (findRE `[^\s\p{Z}]` .Plain) }}
+    {{ if $s.char_count }}<span>{{ lang.FormatNumber 0 $count }}文字</span>{{ end }}
+    {{ if $s.reading }}<span>読了約 {{ math.Max 1 (div (add $count 599) 600) }} 分</span>{{ end }}
+  {{ end }}
+</div>
 {{ $categories := .GetTerms "categories" }}
 {{ $tags := slice }}
 {{ range .GetTerms "tags" }}

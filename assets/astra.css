@@ -29,6 +29,8 @@ main{margin:38px auto 60px;display:grid;grid-template-columns:minmax(0,1fr) 278p
 h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,2.85vw,42px);line-height:1.35;letter-spacing:-.02em;margin:18px 0}
 .hero p{color:#d6e8ff;font-size:15px;line-height:1.9}
 .meta,time{font:600 13px/1.6 Consolas,monospace;letter-spacing:.045em;color:var(--soft)}
+.article-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font:600 13px/1.6 "Yu Gothic UI","Meiryo",sans-serif;color:var(--soft)}
+.article-meta span{white-space:nowrap}
 .hero .meta{color:#83e4ff;display:flex;align-items:center;gap:12px}
 .meta:before{content:"";width:22px;border-top:3px solid}
 .actions{margin-top:27px;gap:12px;flex-wrap:wrap}

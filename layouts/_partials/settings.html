@@ -3,10 +3,10 @@
 {{ $cat := "" }}
 {{ with .Params.categories }}{{ $cat = index . 0 }}{{ end }}
 {{ $group := index ($cms.categories | default dict) $cat | default dict }}
-{{ $opts := dict "category" $cat "toc" true "hero" (or (isset .Params "header_image") (gt (len (findRE "^/[0-9]{4}/[0-9]{2}/$" .RelPermalink)) 0)) "share" true "reading" false "featured" true "indexable" true "rss" true "ads" "off" }}
+{{ $opts := dict "category" $cat "toc" true "hero" (or (isset .Params "header_image") (gt (len (findRE "^/[0-9]{4}/[0-9]{2}/$" .RelPermalink)) 0)) "share" true "reading" true "char_count" true "featured" true "indexable" true "rss" true "ads" "off" }}
 {{ range slice ($cms.defaults | default dict) $group .Params }}
   {{ $layer := . }}
-  {{ range slice "toc" "hero" "related" "share" "reading" "history" "warning" "tested" "series" "projects" "featured" "indexable" "rss" "preset" "ads" "slots" }}
+  {{ range slice "toc" "hero" "related" "share" "reading" "char_count" "history" "warning" "tested" "series" "projects" "featured" "indexable" "rss" "preset" "ads" "slots" }}
     {{ if isset $layer . }}
       {{ $value := index $layer . }}
       {{ if ne (printf "%v" $value) "inherit" }}{{ $opts = merge $opts (dict . $value) }}{{ end }}

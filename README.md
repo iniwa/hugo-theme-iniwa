@@ -194,7 +194,15 @@ hugo --environment production --printPathWarnings
 - `hero`：記事冒頭のヒーロー画像を出すか。garden の月別 URL は既定で表示、tech などは `header_image` を指定したとき既定で表示されます。`true`／`false` で切り替えられます。
 - `indexable`：検索と `noindex` の対象から外すか。`noindex: true` でも同じように外れます。
 - `header_image`：記事のヒーローに使う画像（page bundle 内のファイル名）。未指定時は `thumbnail` など通常のサムネイル解決を使います。
-- そのほか、`reading`（読了時間）、`share`（共有ボタン）、`related`・`projects`・`series`（関連記事など）、`history`（更新履歴）、`warning`（注意書き）、`tested`（動作確認）、`preset`（画像の代替）、`ads`・`slots`（広告枠）があります。
+- `char_count`（文字数）と `reading`（読了目安）：どちらも既定は `true` で、個別に `false` で非表示にできます。
+- そのほか、`share`（共有ボタン）、`related`・`projects`・`series`（関連記事など）、`history`（更新履歴）、`warning`（注意書き）、`tested`（動作確認）、`preset`（画像の代替）、`ads`・`slots`（広告枠）があります。
+
+文字数は Hugo が生成した本文のプレーンテキスト（見出し、コード、ショートコードが出力するテキストを含む）から空白・改行を除き、Unicode の文字単位で数えます。画像そのものや HTML タグは含みません。読了目安はその文字数を毎分 600 文字で割って切り上げ、最低 1 分とします。どちらもビルド時に計算し、front matter に計算値は保存しません。記事だけ非表示にする例：
+
+```yaml
+char_count: false
+reading: false
+```
 
 ### 共通の機能
 
