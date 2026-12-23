@@ -249,7 +249,33 @@
   }
   window.addEventListener('scroll',progress,{passive:true})
   progress()
+  all('.article-body .codefile .highlight').forEach(block => {
+    const code = block.querySelector('td:last-child pre code') || block.querySelector('pre code')
+    if (!code) return
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'copy-code'
+    button.setAttribute('aria-label', 'コードをコピー')
+    button.title = 'コードをコピー'
+    button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>'
+    const status = document.createElement('span')
+    status.className = 'copy-status'
+    status.setAttribute('role', 'status')
+    status.hidden = true
+    let timer
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent)
+        status.textContent = 'コピーしました'
+        status.hidden = false
+        clearTimeout(timer)
+        timer = setTimeout(() => { status.hidden = true }, 2000)
+      } catch { status.hidden = true }
+    }
+    block.append(button, status)
+  })
   all('.article-body pre').forEach(pre => {
+    if (pre.closest('.codefile')) return
     if (pre.querySelector('.ln') && !pre.querySelector('.cl')) return
     const b = document.createElement('button')
     b.textContent = 'コードをコピー'

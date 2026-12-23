@@ -21,6 +21,15 @@ footer>a{flex:none}
 .sn pre,.sn table{display:block;max-width:100%;overflow:auto;padding:10px}
 .sn pre{background:var(--bg)}
 .sn .highlight{overflow:auto}.sn .highlight table{display:table}.sn .highlight td{padding:0}
+.article-body :not(pre)>code{font-family:Consolas,"Cascadia Code",monospace;font-size:.9em;background:var(--wash);border:1px solid var(--line);border-radius:4px;padding:.08em .3em}
+.sn figure.codefile{margin:1em 0}
+.codefile .highlight{position:relative;font-size:.9em;line-height:1.5}
+.codefile .highlight table{font-size:inherit;line-height:inherit}
+.codefile .highlight pre{margin:0;padding:8px 10px}
+.codefile .highlight td{border:0;vertical-align:top}
+.codefile .copy-code{position:absolute;right:4px;top:4px;z-index:1;width:36px;min-height:36px;border-radius:6px;background:var(--paper);color:var(--ink)}
+.codefile .copy-code:hover{background:var(--wash)}
+.codefile .copy-status{position:absolute;right:44px;top:8px;z-index:1;padding:2px 6px;border-radius:4px;background:var(--paper);color:var(--ink);font-size:.8rem;line-height:1.5;white-space:nowrap}
 .sn td,.sn th{border:1px solid var(--line);padding:6px}
 .sn blockquote,.note,.sn details{display:block;border-left:4px solid var(--accent);background:var(--wash);padding:12px;margin:18px 0}
 .sn .warning,.sn .caution{border-color:#e87528}
