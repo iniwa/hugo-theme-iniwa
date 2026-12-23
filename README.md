@@ -356,7 +356,7 @@ related: ["/tech/hello"]
 
 ヘッダー左は既定で猫アイコンとサイト名を表示します。文字だけにするには `[params]` に `header_text = "iniwachのログ"` を指定します。この値はヘッダー表示のみを変え、サイト名やプロフィールには影響しません。後から画像にする場合は `header_text` を削除し、サイトの `static/images/` に画像を置いて `header_logo = "images/header-logo.png"` を指定します。画像とサイト名を並べて表示します。
 
-プロフィール画像は既定でテーマの猫アイコンです。サイト側に画像を用意し、`[params]` に `profile_logo = "images/profile-logo.png"` のように指定すると画像に切り替わります。さらに `profile_logo_style = "circle"` を指定すると、白い円形背景と余白を付けます。画像の素材とパスはサイト側で管理します。
+プロフィール画像は既定でテーマの猫アイコンです。サイト側に画像を用意し、`[params]` に `profile_logo = "images/profile-logo.png"` のように指定すると画像に切り替わります。画像は名前の左に横並びで表示されます。さらに `profile_logo_style = "circle"` を指定すると、画像を白い余白なしで直径88pxの円いっぱいに表示します。画像の素材とパスはサイト側で管理します。
 
 旧 AUTHOR 欄の partial を利用する場合、`[params.author]` の `profile_icon` に画像パスを指定できます。未指定時は `thumbnail` を使います。画像URLは相対URLとして解決され、画像素材と設定値はサイト側で管理します。この設定は現行プロフィールカードの `profile_logo` や OGP 用の `thumbnail` とは別です。
 

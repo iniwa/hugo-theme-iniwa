@@ -1,8 +1,18 @@
 {{/* [new] */}}
 {{ $cms := hugo.Data.cms_settings }}
-<a href="/about_me/" aria-label="プロフィール" title="プロフィール">{{ with site.Params.profile_logo }}<img class="profile-logo{{ if eq site.Params.profile_logo_style "circle" }} profile-logo--circle{{ end }}" src="{{ . | relURL }}" alt="">{{ else }}{{ partial "cat.html" . }}{{ end }}</a>
-<div><h3>{{ $cms.profile.name | default site.Params.author.name }}</h3>
-<p>{{ $cms.profile.intro | default site.Params.description }}</p></div>
+{{ $name := $cms.profile.name | default site.Params.author.name }}
+{{ $intro := $cms.profile.intro | default site.Params.description }}
+{{ with site.Params.profile_logo }}
+<div class="profile-head">
+<a href="/about_me/" aria-label="プロフィール" title="プロフィール"><img class="profile-logo{{ if eq site.Params.profile_logo_style "circle" }} profile-logo--circle{{ end }}" src="{{ . | relURL }}" alt=""></a>
+<h3>{{ $name }}</h3>
+</div>
+<p>{{ $intro }}</p>
+{{ else }}
+<a href="/about_me/" aria-label="プロフィール" title="プロフィール">{{ partial "cat.html" . }}</a>
+<div><h3>{{ $name }}</h3>
+<p>{{ $intro }}</p></div>
+{{ end }}
 <div class="tags">{{ range $cms.links }}<a href="{{ .url }}">{{ .title }}</a>{{ end }}</div>
 {{ if eq site.Params.theme_variant "tech" }}
 <hr><h3>カテゴリー</h3>
