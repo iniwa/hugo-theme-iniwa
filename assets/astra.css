@@ -17,7 +17,8 @@ header{background:var(--paper);border-bottom:1px solid var(--line)}
 .wrap,nav,.bar,.brand,.actions,.tags,.filters{display:flex;align-items:center;gap:16px}
 .wrap{height:82px}.brand{font-size:24px;font-weight:900;gap:10px;margin-right:auto;letter-spacing:.02em}
 .g .brand,.g h1,.g h2{font-family:"Yu Mincho",serif;letter-spacing:.07em}
-.cat{width:45px}.icon{width:22px;height:22px;flex:none}
+.cat,.header-logo{width:45px}.header-logo{height:45px;object-fit:contain}.icon{width:22px;height:22px;flex:none}
+@media(max-width:800px){.header-logo{width:34px;height:34px}}
 nav{gap:30px;margin-right:20px}.ctrl{width:44px;border-radius:50%}.ctrl:hover{background:var(--wash)}
 .mobile{display:none}
 main{margin:38px auto 60px;display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:38px}

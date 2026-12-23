@@ -5,7 +5,7 @@
 <body id="top" data-peer="{{ $peer }}" data-theme="{{ site.Params.theme_variant }}">
 <a href="#main" class="skip">本文へ</a>
 <header><div class="wrap">
-<a href="/" class="brand">{{ partial "cat.html" . }}{{ site.Title }}</a>
+<a href="/" class="brand">{{ with site.Params.header_text }}{{ . }}{{ else }}{{ with site.Params.header_logo }}<img class="header-logo" src="{{ . | relURL }}" alt="">{{ else }}{{ partial "cat.html" . }}{{ end }}{{ site.Title }}{{ end }}</a>
 <nav id="menu">
 {{ if $garden }}<a href="/#feed">日記</a><a href="/about_me/">プロフィール</a>
 {{ else }}<a href="/articles/">記事一覧</a><a href="/categories/">カテゴリー/タグ</a><a href="/works/">制作物</a><a href="/about_me/">About</a>{{ end }}
