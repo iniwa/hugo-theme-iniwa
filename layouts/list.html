@@ -52,7 +52,7 @@
       {{ end }}
     {{ end }}
     <section id="feed"><div class="bar"><h2>▤ 新着記事</h2><div class="filters">
-    {{ range slice "すべて" "技術" "PC・配信環境" "ゲーム" }}<button data-filter="{{ . }}">{{ . }}</button>{{ end }}</div></div>
+    {{ range slice "すべて" "技術" "PC・配信環境" "ゲーム" "お知らせ" }}<button data-filter="{{ . }}">{{ . }}</button>{{ end }}</div></div>
     {{ range $news }}{{ $cat := (partial "settings.html" .).category }}
     <a class="row" data-group="{{ $cat }}" href="{{ .RelPermalink }}">{{ with partial "cover.html" . }}<img class="cover" loading="lazy" src="{{ . }}" alt="">{{ end }}<span class="entry"><time>{{ .Date.Format "2006.01.02" }}</time>　<small>{{ $cat }}</small><br><b>{{ .Title }}</b></span><span class="icon">›</span></a>{{ end }}
     <a class="more" href="/articles/">記事一覧へ →</a></section>
@@ -65,13 +65,14 @@
 {{ else }}
 {{ $items := $pager.Pages }}
 {{ if eq .Section "articles" }}
-{{ $items = where site.RegularPages.ByDate.Reverse "Section" "in" (slice "tech" "pc" "game") }}
+{{ $items = where site.RegularPages.ByDate.Reverse "Section" "in" (slice "tech" "pc" "game" "info") }}
 <div class="bar"><h1>{{ .Title }}</h1><a class="more" href="/archives/">投稿月から探す ›</a></div>
 <div class="tags" id="categories">{{ range site.Taxonomies.categories.ByCount }}<button data-category="{{ .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}</div>
 <details class="panel" id="tag-filter"><summary>タグで絞り込む（複数選択可）</summary>
 <div class="tags">{{ range site.Taxonomies.tags.Alphabetical }}<button data-tag="{{ .Page.Title }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}</div></details>
 <p id="count" role="status">{{ len $items }} 件</p>
 {{ else }}<h1>{{ .Title }}</h1>
+{{ with .Content }}<div class="list-lead">{{ . }}</div>{{ end }}
 {{ end }}
 {{ range $i,$p := $items }}
 <article class="li"{{ if eq $.Section "articles" }} data-tags="{{ .Params.tags | jsonify }}" data-categories="{{ .Params.categories | jsonify }}"{{ end }}><a href="{{ .RelPermalink }}">

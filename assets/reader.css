@@ -89,6 +89,10 @@ aside .term-links a{padding:8px 12px}
 .folder summary{margin-bottom:8px}
 .panel summary{cursor:pointer;font-weight:bold}
 .panel .tags{margin-top:14px}
+.list-lead{border:1px solid var(--line);background:var(--paper);border-radius:var(--round);padding:16px 20px;margin:0 0 24px;line-height:1.9}
+.list-lead p{margin:.4em 0}
+.list-lead ul{display:flex;flex-wrap:wrap;gap:4px 20px;margin:.6em 0 .2em;padding:0;list-style:none}
+.list-lead a{display:inline;min-height:0;font:inherit;color:var(--accent);text-decoration:underline}
 .panel button[aria-pressed=true],#categories button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .li>a{display:flex;width:100%;margin-bottom:12px}
 .li>a div{min-width:0}
